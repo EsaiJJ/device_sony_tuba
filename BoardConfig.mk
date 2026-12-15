@@ -60,6 +60,9 @@ TARGET_COPY_OUT_VENDOR := system/vendor
 PRODUCT_FULL_TREBLE_OVERRIDE := false
 BOARD_PROPERTY_OVERRIDES_SPLIT_ENABLED := true
 
+# Boot animation: tiny prebuilt zip avoids host ImageMagick dependency.
+TARGET_BOOTANIMATION := $(DEVICE_PATH)/prebuilt/bootanimation.zip
+
 # Display / Graphics (MT6755 / Mali-T860MP2)
 USE_OPENGL_RENDERER := true
 NUM_FRAMEBUFFER_SURFACE_BUFFERS := 3

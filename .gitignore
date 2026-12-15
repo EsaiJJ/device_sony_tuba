@@ -7,3 +7,4 @@
 *.mod.c
 out/
 recovery/sbin/fuelgauged_static
+!prebuilt/bootanimation.zip
