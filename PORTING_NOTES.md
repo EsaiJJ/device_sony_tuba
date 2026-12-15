@@ -47,3 +47,17 @@ mka bacon -j$(nproc)
 - Kernel 3.18 may need Pie backports (binder, netfilter, selinux, pstore, ashmem) — reference `ReMeizu/android_kernel_meizu_mt6755` lineage-16.0 commits.
 - Verify fstab/partition sizes against actual F3111 partition table before flashing.
 - Move from permissive SELinux to enforcing after boot.
+
+
+## Host build-environment fixes (local tree only)
+
+- LOS 16.0 prebuilt clang needs `libtinfo.so.5`. Copy the library from the AOSP
+  host sysroot into a separate directory and set `LD_LIBRARY_PATH` to that dir.
+- Some AOSP build scripts are Python 2; on Python 3-only hosts, port
+  `build/make/tools/check_radio_versions.py` and
+  `build/make/tools/post_process_props.py` locally.
+- The GCC wrapper scripts use `/usr/bin/python`; repoint their shebang to
+  `#!/usr/bin/env python3` locally.
+- Put the in-tree GCC and JDK 8 directories on `PATH` after `lunch`.
+- Sony 3.18 kbuild needs `HOSTCFLAGS=-fcommon` on modern hosts; this is set via
+  `TARGET_KERNEL_ADDITIONAL_FLAGS` in `BoardConfig.mk`.

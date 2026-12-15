@@ -39,6 +39,9 @@ TARGET_KERNEL_HEADER_ARCH := arm64
 TARGET_KERNEL_SOURCE := kernel/sony/tubass
 TARGET_KERNEL_CONFIG := tubass_defconfig
 TARGET_KERNEL_CROSS_COMPILE_PREFIX := aarch64-linux-android-
+# Sony 3.18 kbuild predates GCC 10's -fno-common default; restore common symbols
+# for host tools such as scripts/dtc/dtc on modern build hosts.
+TARGET_KERNEL_ADDITIONAL_FLAGS := HOSTCFLAGS=-fcommon
 LZMA_RAMDISK_TARGETS := boot,recovery
 
 # Partitions (Sony Xperia XA F3111, no vendor partition)
