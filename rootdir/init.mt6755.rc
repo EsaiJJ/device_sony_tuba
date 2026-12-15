@@ -1,5 +1,4 @@
 import init.mt6755.usb.rc
-import init.modem.rc
 
 on early-init
     # Turn off backlight on blank
@@ -81,12 +80,7 @@ on post-fs-data
     # NFC
     mkdir /data/nfc_socket 0771 nfc radio
 
-    # md32 boot
-    chown root system /dev/md32
-    chmod 0440 /dev/md32
-    chown root system /sys/class/misc/md32/md32_mobile_log
-    chmod 0660 /sys/class/misc/md32/md32_mobile_log
-    write /sys/class/misc/md32/md32_boot 1
+    # Modem/md32 boot disabled: no-telephony tubass build.
 
     # Mali 3D GPU driver
     chmod 666 /dev/mali0

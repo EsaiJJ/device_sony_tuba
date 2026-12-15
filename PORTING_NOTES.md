@@ -5,6 +5,7 @@
 - SoC: MediaTek MT6755 (Helio P10), GPU Mali-T860MP2
 - LOS target: **LineageOS 16.0 (Android 9.0 Pie)** (NOT Android 11)
 - Tree style: **non-Treble / legacy** (`TARGET_COPY_OUT_VENDOR := system/vendor`, no `BOARD_VENDORIMAGE_*`, no separate vendor partition)
+- Build profile: **no-telephony test build** — no calls, SMS/MMS, mobile data, RIL, modem boot, LTE, or IMS. Wi-Fi/BT-only target for development/testing.
 - Kernel base: **Sony `kernel_sony_tuba` (3.18, los-14.1)** for board-specific DTS/drivers (LCM/touch/battery/camera). Meizu `android_kernel_meizu_mt6755` (lineage-16.0) is reference-only for Pie/3.18 backports.
 - Connectivity: **MT6630 WCN combo** (Wi-Fi/BT/GPS/FM) via `wmt_drv/stp` + `wmt_loader` userspace. **Not MT7603**.
 - Partitions (F3111): boot/recovery 16MB, system ~2.6GB, cache ~256MB, userdata ~11.4GB, no dedicated `/vendor`.
@@ -20,7 +21,7 @@
 | Audio (MT6351) | Not tested | audio@2.0 HIDL declared; legacy XML/config copied; MTK audio HAL blobs/service bringup pending. |
 | Wi-Fi (MT6630) | Not tested | Kept MT6630/wmt mt66xx stack (not MT7603). wifi@1.0/supplicant@1.0 manifest for bringup; needs wmt_loader/conn launcher + firmware validation. |
 | Bluetooth (MT6630) | Not tested | BT 1.0 HIDL declared; MT6630 combo via stp/wmt assumed. |
-| Modem/RIL (MTK) | Not tested | `mtk-ril.so` props carried over; Pie HIDL radio stack not wired yet (may need MTK RIL HIDL shim/service packaging). |
+| Modem/RIL (MTK) | Disabled by request | No RIL/call/SMS/4G stack. Telephony packages and RIL/modem props/blobs/init removed; `ro.radio.noril=true`. |
 | Sensors | Not tested | sensors@1.0 declared; legacy blobs present in vendor. |
 | Camera | Not tested | camera.provider@2.4 legacy/0 declared; Sony sensor/blob bringup pending. |
 | Fingerprint | Unknown/WIP | Fingerprint blobs/nodes present in vendor/ueventd; HAL not wired (add only if hardware confirmed). |
@@ -31,7 +32,7 @@
 - Kept **Sony MT6755 kernel base** instead of Meizu kernel base (Meizu kept as reference only).
 - Kept **MT6630 WCN** (not MT7603).
 - Kept **non-Treble/no vendor partition** layout.
-- Use `lunch lineage_tubass-userdebug` / `breakfast tubass`.
+- Use `lunch lineage_tubass-userdebug` / `breakfast tubass`. This target is intentionally no-telephony.
 
 ## Next build steps (on a full LOS 16.0 tree)
 ```bash
@@ -42,7 +43,7 @@ mka bacon -j$(nproc)
 
 ## Known risks / TODO
 - Full `repo sync` for lineage-16.0 must complete before build.
-- MTK legacy HALs (camera/audio/RIL/GPS) may need Pie HIDL service wrappers or shim libraries (`TARGET_LD_SHIM_LIBS`).
+- MTK legacy HALs (camera/audio/GPS) may need Pie HIDL service wrappers or shim libraries (`TARGET_LD_SHIM_LIBS`). RIL is intentionally disabled.
 - Kernel 3.18 may need Pie backports (binder, netfilter, selinux, pstore, ashmem) — reference `ReMeizu/android_kernel_meizu_mt6755` lineage-16.0 commits.
 - Verify fstab/partition sizes against actual F3111 partition table before flashing.
 - Move from permissive SELinux to enforcing after boot.

@@ -96,9 +96,10 @@ BOARD_HAVE_BLUETOOTH := true
 BOARD_HAVE_BLUETOOTH_MTK := true
 BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := $(DEVICE_PATH)/bluetooth
 
-# RIL (MediaTek)
-BOARD_PROVIDES_RILD := true
-ENABLE_VENDOR_RIL_SERVICE := true
+# Telephony disabled: no RIL/modem/call/SMS/LTE stack in this build.
+BOARD_HAS_NO_TELEPHONY := true
+BOARD_PROVIDES_RILD := false
+ENABLE_VENDOR_RIL_SERVICE := false
 
 # Recovery
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/fstab.mt6755
