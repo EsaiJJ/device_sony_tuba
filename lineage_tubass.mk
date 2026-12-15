@@ -56,7 +56,8 @@ PRODUCT_PACKAGES := $(filter-out \
     TelephonyProvider \
     BlockedNumberProvider \
     SimAppDialog \
-    apns-conf.xml,\
+    apns-conf.xml \
+    bootanimation.zip,\
     $(PRODUCT_PACKAGES))
 
 PRODUCT_SYSTEM_SERVER_APPS := $(filter-out \
