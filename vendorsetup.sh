@@ -1,2 +1,2 @@
-add_lunch_combo lineage_tuba-userdebug
-add_lunch_combo lineage_tuba-eng
+add_lunch_combo lineage_tubass-userdebug
+add_lunch_combo lineage_tubass-eng

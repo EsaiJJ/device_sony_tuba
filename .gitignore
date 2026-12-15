@@ -1,0 +1,9 @@
+*.img
+*.zip
+*.o
+*.ko
+*.order
+*.symvers
+*.mod.c
+out/
+recovery/sbin/fuelgauged_static
