@@ -42,7 +42,7 @@ mka bacon -j$(nproc)
 ```
 
 ## Known risks / TODO
-- Full `repo sync` for lineage-16.0 must complete before build.
+- Full `repo sync` for lineage-16.0 is complete locally.
 - MTK legacy HALs (camera/audio/GPS) may need Pie HIDL service wrappers or shim libraries (`TARGET_LD_SHIM_LIBS`). RIL is intentionally disabled.
 - Kernel 3.18 may need Pie backports (binder, netfilter, selinux, pstore, ashmem) — reference `ReMeizu/android_kernel_meizu_mt6755` lineage-16.0 commits.
 - Verify fstab/partition sizes against actual F3111 partition table before flashing.
@@ -53,11 +53,24 @@ mka bacon -j$(nproc)
 
 - LOS 16.0 prebuilt clang needs `libtinfo.so.5`. Copy the library from the AOSP
   host sysroot into a separate directory and set `LD_LIBRARY_PATH` to that dir.
-- Some AOSP build scripts are Python 2; on Python 3-only hosts, port
-  `build/make/tools/check_radio_versions.py` and
-  `build/make/tools/post_process_props.py` locally.
+- LOS 16.0 contains Python 2 build scripts. On Python 3-only hosts, port these
+  locally: `build/make/tools/check_radio_versions.py`,
+  `build/make/tools/post_process_props.py`, `external/clang/clang-version-inc.py`,
+  `bionic/libc/fs_config_generator.py`, and `system/sepolicy/build/file_utils.py`.
+  Switch `system/sepolicy/build/Android.bp` to `py3` for `build_sepolicy`.
 - The GCC wrapper scripts use `/usr/bin/python`; repoint their shebang to
   `#!/usr/bin/env python3` locally.
 - Put the in-tree GCC and JDK 8 directories on `PATH` after `lunch`.
 - Sony 3.18 kbuild needs `HOSTCFLAGS=-fcommon` on modern hosts; this is set via
   `TARGET_KERNEL_ADDITIONAL_FLAGS` in `BoardConfig.mk`.
+
+## Build status
+
+- `lunch lineage_tubass-userdebug` passes.
+- `mka -j8 bootimage` completed successfully on 2026-12-15.
+- Output: `out/target/product/tubass/boot.img` (with Sony 3.18.35 kernel and
+  `Image.gz-dtb`).
+- `depmod` warnings about missing `modules.builtin.modinfo` and empty vendor
+  depmod inputs are non-fatal for this bring-up build.
+- Next milestone: full `mka bacon` and first boot test; subsystem validation is
+  still pending.
