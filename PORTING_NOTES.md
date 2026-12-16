@@ -68,9 +68,13 @@ mka bacon -j$(nproc)
 
 - `lunch lineage_tubass-userdebug` passes.
 - `mka -j8 bootimage` completed successfully on 2026-12-15.
+- `mka -j8 recoveryimage` completed successfully on 2026-12-16.
 - Output: `out/target/product/tubass/boot.img` (with Sony 3.18.35 kernel and
   `Image.gz-dtb`).
 - `depmod` warnings about missing `modules.builtin.modinfo` and empty vendor
   depmod inputs are non-fatal for this bring-up build.
+- Recovery output: `out/target/product/tubass/recovery.img` (built from the same
+  Sony 3.18 kernel and tubass device tree). Use `fastboot boot`, not flash, for
+  bring-up.
 - Next milestone: full `mka bacon` and first boot test; subsystem validation is
   still pending.
