@@ -42,7 +42,8 @@ TARGET_KERNEL_CROSS_COMPILE_PREFIX := aarch64-linux-android-
 # Sony 3.18 kbuild predates GCC 10's -fno-common default; restore common symbols
 # for host tools such as scripts/dtc/dtc on modern build hosts.
 TARGET_KERNEL_ADDITIONAL_FLAGS := HOSTCFLAGS=-fcommon
-LZMA_RAMDISK_TARGETS := boot,recovery
+# Kernel has CONFIG_RD_GZIP=y only (no RD_LZMA). Use default gzip ramdisks.
+# LZMA_RAMDISK_TARGETS := boot,recovery
 
 # Partitions (Sony Xperia XA F3111, no vendor partition)
 BOARD_BOOTIMAGE_PARTITION_SIZE := 16777216
