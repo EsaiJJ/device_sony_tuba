@@ -7,6 +7,8 @@ on early-init
 on init
     # NOTE: do not set LD_PRELOAD globally. libtuba is not built for this
     # target, and a global LD_PRELOAD makes every native daemon fail to start.
+    # Keep ADB available during bring-up; init.usb.rc applies this on boot.
+    setprop persist.sys.usb.config adb
     # mount points
     mkdir /protect_f 0771 system system
     mkdir /protect_s 0771 system system

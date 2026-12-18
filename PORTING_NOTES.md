@@ -130,4 +130,14 @@ contexts.
 
 ### Current test
 - Rebuilt `boot.img` with the binder-enabled kernel and re-flashed it.
-- First boot with all three fixes is in progress; result to be recorded here.
+- The device booted far enough to leave fastboot, then disappeared from USB
+  before `adb` could attach. Because `persist.sys.usb.config=none` is the
+  default on Android (TWRP uses `adb`), this may simply be ADB being disabled;
+  the device may still be running.
+- Added `setprop persist.sys.usb.config adb` to `on init` in
+  `init.mt6755.rc` so `init.usb.rc` enables ADB during bring-up.
+- Full `mka -j8 bacon` rebuilt successfully as
+  `lineage-16.0-20261218-UNOFFICIAL-tubass.zip`; the included `boot.img` has
+  all three fixes plus ADB enabled.
+- Next: reconnect/power the device, flash the new `boot.img`, boot, and capture
+  `logcat`/`dmesg` (or `/proc/last_kmsg` via TWRP) if it still fails.
