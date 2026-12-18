@@ -5,7 +5,8 @@ on early-init
     write /sys/class/leds/lcd-backlight/trigger "backlight"
 
 on init
-    export LD_PRELOAD "libtuba.so"
+    # NOTE: do not set LD_PRELOAD globally. libtuba is not built for this
+    # target, and a global LD_PRELOAD makes every native daemon fail to start.
     # mount points
     mkdir /protect_f 0771 system system
     mkdir /protect_s 0771 system system

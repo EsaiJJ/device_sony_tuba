@@ -62,7 +62,10 @@ TARGET_USERIMAGES_USE_F2FS := true
 # Non-Treble / legacy vendor-in-system
 TARGET_COPY_OUT_VENDOR := system/vendor
 PRODUCT_FULL_TREBLE_OVERRIDE := false
-BOARD_PROPERTY_OVERRIDES_SPLIT_ENABLED := true
+# Legacy (non-Treble) layout: keep PRODUCT_DEFAULT_PROPERTY_OVERRIDES in the
+# ramdisk /default.prop instead of /vendor/default.prop. Otherwise ro.zygote
+# is not set when init expands "import /init.${ro.zygote}.rc".
+BOARD_PROPERTY_OVERRIDES_SPLIT_ENABLED := false
 
 # Boot animation: tiny prebuilt zip avoids host ImageMagick dependency.
 TARGET_BOOTANIMATION := $(DEVICE_PATH)/prebuilt/bootanimation.zip

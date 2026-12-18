@@ -78,3 +78,56 @@ mka bacon -j$(nproc)
   bring-up.
 - Next milestone: full `mka bacon` and first boot test; subsystem validation is
   still pending.
+
+## First-boot bring-up (2026-12-18)
+
+### Build / flash state
+- Full `mka -j8 bacon` completed successfully and produced
+  `lineage-16.0-20261217-UNOFFICIAL-tubass.zip` (~797 MB).
+- ROM was sideloaded through TWRP 3.2.3-0. Updater script completed with
+  `RC=0` (system block image updated; `backuptool.sh` reported "Not backing up
+  files from incompatible version: 16.0" which is harmless).
+- TWRP must be present in **both** boot and recovery on this device. A stock-like
+  `boot.img` is needed for Android, so tests alternate between the Lineage
+  `boot.img` and the saved TWRP boot image (`/tmp/opencode/twrp_boot_full.bin`).
+
+### Boot failure 1: every native daemon died at startup
+`/proc/last_kmsg` showed `CANNOT LINK EXECUTABLE ... library "libtuba.so" not
+found` for `e2fsck`, then all services exiting with status 1 and
+`critical process 'servicemanager' exited 4 times in 4 minutes` ->
+`Reboot start ... rebootTarget: bootloader`.
+
+Root cause: `rootdir/init.mt6755.rc` had an unconditional
+`export LD_PRELOAD "libtuba.so"` in `on init`. `libtuba` is gated by
+`TARGET_INCLUDE_LIBTUBA`, which is not enabled for this target, so the
+preload library does not exist and **every** forked process fails to link.
+
+Fix: removed the global `LD_PRELOAD` from `init.mt6755.rc`.
+
+### Boot failure 2: no zygote service
+`init.rc` expands `import /init.${ro.zygote}.rc` while parsing, but `ro.zygote`
+was only present in `/system/vendor/default.prop` (loaded after init.rc parse).
+`BOARD_PROPERTY_OVERRIDES_SPLIT_ENABLED := true` moved
+`PRODUCT_DEFAULT_PROPERTY_OVERRIDES` out of the ramdisk `/default.prop`.
+
+Fix: set `BOARD_PROPERTY_OVERRIDES_SPLIT_ENABLED := false` in `BoardConfig.mk`.
+The rebuilt ramdisk now has a real `/default.prop` containing
+`ro.zygote=zygote64_32`, and `zygote`/`zygote_secondary` start normally.
+
+### Boot failure 3: HIDL services could not register (-38)
+After the above fixes, `zygote`, `netd`, `healthd`, all HIDL HALs and
+`hwservicemanager` still failed. `hwservicemanager` aborted with:
+`FORTIFY: pthread_mutex_lock called on a destroyed mutex`, and HALs reported
+`registerAsService(...) = -38`. The Sony 3.18 kernel only exposed `/dev/binder`;
+`/dev/hwbinder` and `/dev/vndbinder` were missing, so Android 9 HIDL cannot work.
+
+Fix: merged the `oreo` branch of `kernel_sony_tuba` (which already carries the
+"binder patch for oreo" multi-context backport) into `lineage-16.0`, and added
+`CONFIG_ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder"` to
+`arch/arm64/configs/tubass_defconfig` (and `tubass_los16_defconfig`).
+The rebuilt kernel contains the `binder.devices` parameter with all three
+contexts.
+
+### Current test
+- Rebuilt `boot.img` with the binder-enabled kernel and re-flashed it.
+- First boot with all three fixes is in progress; result to be recorded here.
